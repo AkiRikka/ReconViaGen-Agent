@@ -7,7 +7,7 @@
   <title>ReconViaGen-Agent: Enhancing Open-Weight VLMs for Editable Scene Reconstruction</title>
   <meta name="description" content="Explore a kitchen, lounge and studio reconstructed as editable 3D scenes with DeepSeek and ReconViaGen-Agent.">
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="assets/page.css?v=20261229-lightbox">
+  <link rel="stylesheet" href="assets/page.css?v=20261230-resources">
   <script defer src="assets/js/data.js?v=20261230-scenes"></script>
   <script defer src="assets/js/page.js?v=20261230-scenes"></script>
   <script defer src="assets/js/figures.js?v=20261229-lightbox"></script>
@@ -44,6 +44,14 @@
       </div>
       <div class="credits"><span><sup>*</sup>Equal contribution</span><span><sup>†</sup>Corresponding authors</span></div>
       <div class="actions">
+        <button type="button" class="pill" disabled>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM14 3v6h5M9 13h6M9 17h4"/></svg>
+          <span>Technical report <small>Coming soon</small></span>
+        </button>
+        <button type="button" class="pill" disabled>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 3l-4 18"/></svg>
+          <span>Code <small>Coming soon</small></span>
+        </button>
         <a class="pill primary" href="#explore"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 10 5v10l-10 5-10-5V7zM2 7l10 5 10-5M12 12v10"/></svg>Explore 3D</a>
       </div>
     </div>
@@ -54,10 +62,10 @@
         <button id="motion">Pause videos</button>
       </div>
       <div class="grid" id="tours"></div>
-      <p class="note">DeepSeek-V4.1-Flash with ReconViaGen-Agent on ScanNet++. Select a room to orbit the scene, look inside or inspect individual meshes.</p>
+      <p class="note">DeepSeek-V4.1-Flash 1214 with ReconViaGen-Agent on ScanNet++. Select a room to orbit the scene, look inside or inspect individual meshes.</p>
     </section>
     <div class="summary">
-      <p>A kettle needs a curved mesh. A cabinet needs doors that open. ReconViaGen-Agent generates meshes for rigid objects and lets DeepSeek or Mistral write Blender code for the room, moving parts, materials and lights. The scene stays editable, and the VLM weights stay unchanged.</p>
+      <p>A kettle needs a curved mesh. A cabinet needs doors that open. ReconViaGen-Agent generates meshes for rigid free-form objects and aligns them with the input views. DeepSeek or Mistral then writes Blender code for the room, moving parts, materials and lights. The scene stays editable, and the VLM weights stay unchanged.</p>
     </div>
 
     <section id="method" aria-labelledby="method-title">

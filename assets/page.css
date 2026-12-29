@@ -33,9 +33,10 @@ sup { position:relative; color:var(--accent); font-size:.7em; line-height:0; mar
 .affiliations { color:var(--body); font-size:14px; margin-top:6px }
 .credits { color:#626275; font-size:13px; margin-top:3px }
 .credits sup { font-size:.85em }
-.actions { justify-content:center; margin-top:18px }
-.pill { min-height:44px; font-size:14px; font-weight:600; gap:7px; border-radius:30px; border:1px solid #cac8d6; padding:10px 19px }
-.pill:hover { border-color:var(--accent); color:var(--accent) }
+.actions { justify-content:center; flex-wrap:wrap; margin-top:18px }
+.pill { min-height:44px; font-size:14px; font-weight:600; gap:7px; border-radius:30px; border:1px solid #cac8d6; padding:10px 19px; white-space:nowrap }
+.pill:disabled { cursor:default; background:#f8f8fb; border-color:var(--line); color:var(--body); opacity:1 }
+.pill:disabled small { font-size:12px; font-weight:450; color:#66667a; margin-left:6px; padding-left:10px; border-left:1px solid #d6d5df }
 .primary { color:white; border-color:var(--ink); background:var(--ink) }
 .primary:hover { color:white; background:var(--accent) }
 svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linejoin:round }
@@ -214,6 +215,18 @@ iframe { width:100%; height:100%; border:0 }
   #thumbnails { flex-wrap:wrap }
   #thumbnails button { width:min(20%,80px) }
 }
+@media(max-width:640px) {
+  .pill:disabled { line-height:1.25; padding-block:6px }
+  .pill:disabled small { display:block; border:0; padding:0; margin:1px 0 0; font-size:11px }
+}
+@media(max-width:470px) {
+  .actions .pill { padding-inline:8px }
+  .pill:disabled svg { display:none }
+}
+@media(max-width:380px) {
+  .actions { gap:6px }
+  .actions .pill { font-size:12px }
+}
 @media(max-width:620px) {
   nav { justify-content:space-between; font-size:12px }
   .authors { max-width:420px }
@@ -259,7 +272,8 @@ iframe { width:100%; height:100%; border:0 }
   .affiliations,.credits,nav { font-size:11px }
   .switch button { padding-inline:8px }
   #models button { padding-inline:4px }
-  .pill { padding-inline:9px }
+  .actions .pill { padding-inline:6px }
+  .actions .pill svg { display:none }
   .comparison figcaption,.score,#main-results { font-size:11px }
 }
 @media(prefers-reduced-motion:reduce) {
