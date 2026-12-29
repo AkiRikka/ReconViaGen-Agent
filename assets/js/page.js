@@ -27,7 +27,7 @@ function openScene(room) {
     model: '../models/' + room.id + '_deepseek_web.glb',
     title: room.name
   });
-  viewer.src = 'assets/viewer/viewer.html?' + options;
+  viewer.src = 'assets/viewer/viewer.html?v=9de402472f70&' + options;
   dialog.showModal();
   byId('viewer').replaceChildren(viewer);
   syncVideos();

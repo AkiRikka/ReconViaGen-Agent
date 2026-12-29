@@ -16,29 +16,6 @@
     #canvas-host { position: absolute; inset: 0; width: 100%; height: 100%; }
     canvas { display: block; width: 100%; height: 100%; outline: none; }
 
-    .cabinet-actions { position: absolute; inset: 0; pointer-events: none; }
-    .cabinet-action {
-      position: absolute; transform: translate(-50%, -50%); pointer-events: auto;
-      width: 44px; height: 44px; display: grid; place-items: center;
-      border: 0; padding: 0; background: transparent; touch-action: none; cursor: grab;
-      appearance: none; -webkit-tap-highlight-color: transparent; outline: none;
-      color: #fff; font: inherit;
-    }
-    .cabinet-action[hidden] { display: none; }
-    .cabinet-grip { display: grid; place-items: center; }
-    .cabinet-grip > span {
-      transform: rotate(var(--axis, 0rad)); font: 600 14px/1 system-ui;
-      text-shadow: 0 0 2px #10191e, 0 1px 2px #10191e;
-    }
-    .cabinet-action:is(:hover,:focus-visible)::after {
-      content: attr(data-hint); position: absolute; top: 32px; left: 50%; transform: translateX(-50%);
-      color: #fff; font: 600 11px/1.2 system-ui; text-shadow: 0 0 2px #10191e, 0 1px 2px #10191e;
-      white-space: nowrap; pointer-events: none;
-    }
-    .cabinet-action:focus-visible::after { text-decoration: underline; }
-    .cabinet-action.dragging::after { display: none; }
-    .cabinet-dragging, .cabinet-dragging canvas, .cabinet-action.dragging { cursor: grabbing; }
-
     /* Loading Overlay */
     #loader {
       position: absolute; inset: 0; z-index: 30;
@@ -99,8 +76,6 @@
       padding: 5px 11px; border-radius: 999px; cursor: pointer;
       transition: all 0.14s;
     }
-    .part-picker { max-width: min(13rem, 47vw); }
-    .part-picker option { background: #fff; color: #18181b; }
     .hbtn:hover { color: #09090b; background: rgba(9, 9, 11, 0.06); }
     .hbtn.active { background: #09090b; color: #ffffff; }
 
@@ -144,7 +119,6 @@
       <button class="hbtn active" id="btn-dollhouse">Dollhouse</button>
       <button class="hbtn" id="btn-top">Top-Down</button>
       <button class="hbtn" id="btn-eye">Inside</button>
-      <select class="hbtn part-picker" id="btn-cabinets" aria-label="Focus a moving part" hidden><option value="">Moving parts</option></select>
       <button class="hbtn" id="btn-reset">Reset</button>
     </div>
     <div class="hint">Drag: Orbit · Right-Drag: Pan · Scroll: Zoom · Click any object to inspect</div>
@@ -156,8 +130,6 @@
     import { GLTFLoader } from '../vendor/three/GLTFLoader.js';
     import { DRACOLoader } from '../vendor/three/DRACOLoader.js';
     import { RoomEnvironment } from '../vendor/three/RoomEnvironment.js';
-    import { attachCabinetControls } from './cabinets.js?v=2eb0bee20216';
-    import { loadJointManifest } from './joint-manifest.js?v=b5f5ad05c0df';
 
     const params = new URLSearchParams(location.search);
     const modelUrl = params.get('model') || '';
@@ -215,26 +187,19 @@
     let cutawayOn = defaultCutaway;
     let selectedMesh = null;
     let selectedHelper = null;
-    let cabinetControls = null;
 
     function setActivePresetBtn(id) {
-      ['btn-dollhouse', 'btn-top', 'btn-eye', 'btn-cabinets'].forEach(bid => {
+      ['btn-dollhouse', 'btn-top', 'btn-eye'].forEach(bid => {
         document.getElementById(bid).classList.toggle('active', bid === id);
       });
     }
 
-    function setCameraPreset(preset, index) {
+    function setCameraPreset(preset) {
       const diag = Math.max(sceneSize.length(), 1.5);
       const deepseek = modelUrl.includes('_deepseek_web.glb');
       const radius = deepseek ? diag * 1.12 / Math.min(1, camera.aspect / 1.16) : diag * 0.72;
-      camera.fov = preset === 'cabinet' && camera.aspect < .8 ? 65 : 45;
+      camera.fov = 45;
       camera.updateProjectionMatrix();
-      if (preset === 'cabinet' && cabinetControls) {
-        setActivePresetBtn('btn-cabinets');
-        document.getElementById('btn-cabinets').value = String(cabinetControls.focus(controls,index));
-        return;
-      }
-      document.getElementById('btn-cabinets').value = '';
       if (preset === 'top') {
         setActivePresetBtn('btn-top');
         camera.position.set(sceneCenter.x, sceneCenter.y + radius * 1.18, sceneCenter.z + 0.02);
@@ -368,16 +333,8 @@
     document.getElementById('btn-dollhouse').onclick = () => setCameraPreset('dollhouse');
     document.getElementById('btn-top').onclick = () => setCameraPreset('top');
     document.getElementById('btn-eye').onclick = () => setCameraPreset('eye');
-    controls.addEventListener('start', () => {
-      const picker = document.getElementById('btn-cabinets');
-      picker.value = ''; picker.classList.remove('active');
-    });
-    document.getElementById('btn-cabinets').onchange = e => {
-      if (e.target.value !== '') setCameraPreset('cabinet', Number(e.target.value));
-    };
     function resetView() {
       clearSelection();
-      cabinetControls?.reset();
       applyCutaway(defaultCutaway);
       setCameraPreset('dollhouse');
     }
@@ -399,18 +356,11 @@
 
       loader.load(
         modelUrl,
-        async (gltf) => {
+        (gltf) => {
           let assetMeshCount = 0;
           gltf.scene.traverse(node => { if (node.isMesh) assetMeshCount++; });
-          let entries = [];
-          let jointError = false;
-          try {
-            entries = await loadJointManifest(gltf, modelUrl, params.get('joints'));
-          } catch (err) {
-            console.error(err);
-            jointError = true;
-          }
           rootGroup = gltf.scene;
+          rootGroup.updateMatrixWorld(true);
           scene.add(rootGroup);
 
           // First pass: separate interior meshes from exterior backdrop (trees, foliage, sky, courtyard)
@@ -517,27 +467,8 @@
           });
 
           infoEl.textContent = `${sceneTitle} · ${assetMeshCount} Meshes`;
-          try {
-            cabinetControls = attachCabinetControls({ modelUrl, entries, root: rootGroup, meshes: allMeshes, camera, host, controls, canvas: renderer.domElement, clearSelection, inspect: selectMesh, sceneCenter, shellMeshes: new Set([...ceilingMeshes,...exteriorMeshes,...outerWallEntries.map(entry=>entry.mesh)]) });
-          } catch (err) {
-            console.error(err);
-            jointError = true;
-          }
-          if (cabinetControls) {
-            allMeshes.push(...cabinetControls.extraMeshes);
-            const picker = document.getElementById('btn-cabinets');
-            picker.options[0].text = 'Moving parts (' + cabinetControls.labels.length + ')';
-            cabinetControls.labels.forEach((label,i) => picker.add(new Option(label, String(i))));
-            picker.hidden = false;
-            document.querySelector('.hint').textContent = 'Drag a round handle to move a part · Release to hold its position';
-          }
-          if (jointError) document.querySelector('.hint').textContent = 'Some moving parts could not be loaded';
           applyCutaway(defaultCutaway);
-          if (params.get('view') === 'cabinet' && cabinetControls) {
-            setCameraPreset('cabinet');
-          } else {
-            setCameraPreset('dollhouse');
-          }
+          setCameraPreset('dollhouse');
           loadFill.style.width = '100%';
           loadEl.classList.add('hidden');
           loadEl.setAttribute('aria-hidden', 'true');
@@ -571,10 +502,8 @@
 
     function animate() {
       requestAnimationFrame(animate);
-      if (!cabinetControls?.dragging) controls.update();
+      controls.update();
       updateDynamicCutaway();
-      cabinetControls?.syncShell(cutawayOn);
-      cabinetControls?.update(cutawayOn);
       renderer.render(scene, camera);
     }
     animate();
