@@ -540,12 +540,16 @@
           }
           loadFill.style.width = '100%';
           loadEl.classList.add('hidden');
+          loadEl.setAttribute('aria-hidden', 'true');
         },
         (xhr) => {
           if (xhr.lengthComputable && xhr.total > 0) {
             const pct = Math.min(98, Math.round((xhr.loaded / xhr.total) * 100));
             loadFill.style.width = `${Math.max(8, pct)}%`;
-            loadSub.textContent = `Downloading 3D scene… ${(xhr.loaded/1048576).toFixed(1)} / ${(xhr.total/1048576).toFixed(1)} MB (${pct}%)`;
+            // On compressed responses, decoded bytes can exceed Content-Length.
+            loadSub.textContent = xhr.loaded >= xhr.total
+              ? 'Preparing 3D scene…'
+              : `Downloading 3D scene… ${pct}%`;
           } else {
             loadSub.textContent = `Downloading 3D scene… ${(xhr.loaded/1048576).toFixed(1)} MB`;
           }
