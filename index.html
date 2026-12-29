@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ReconViaGen-Agent: Enhancing Open-Weight VLMs for Editable Scene Reconstruction</title>
+  <meta name="description" content="Explore a kitchen, lounge and studio reconstructed as editable 3D scenes with DeepSeek and ReconViaGen-Agent.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="assets/page.css?v=20261229-lightbox">
+  <script defer src="assets/js/data.js?v=20261230-scenes"></script>
+  <script defer src="assets/js/page.js?v=20261230-scenes"></script>
+  <script defer src="assets/js/figures.js?v=20261229-lightbox"></script>
+</head>
+<body id="top">
+  <header>
+    <div class="wrap bar">
+      <a href="#top" aria-label="GenuX · Back to top"><img class="logo" src="assets/genux.png" alt="GenuX"></a>
+      <nav aria-label="Sections">
+        <a href="#explore">Scenes</a><a href="#method">Method</a><a href="#citation">BibTeX</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="hero">
+      <div class="eyebrow">GenuX &nbsp; / &nbsp; Technical report &nbsp; 2026</div>
+      <h1>ReconViaGen-Agent<span class="sr-only">:</span> <span class="subtitle">Enhancing Open-Weight VLMs<br> for Editable Scene Reconstruction</span></h1>
+      <div class="authors">
+        <span>Yingbo Xiao<sup>1,2,*</sup></span>
+        <span>Zhenyu Li<sup>2,*</sup></span>
+        <span>Bin Hu<sup>3</sup></span>
+        <span>Liujia Ma<sup>2</sup></span>
+        <span>Zhengwentai Sun<sup>2</sup></span>
+        <br>
+        <span>Mutian Xu<sup>1</sup></span>
+        <span>Yuantao Chen<sup>1,2</sup></span>
+        <span>Jiahao Chang<sup>2,†</sup></span>
+        <span>Xiaoguang Han<sup>1,2,†</sup></span>
+      </div>
+      <div class="affiliations">
+        <span><sup>1</sup>GenuX</span>
+        <span><sup>2</sup>The Chinese University of Hong Kong, Shenzhen</span>
+        <span><sup>3</sup>Tsinghua University</span>
+      </div>
+      <div class="credits"><span><sup>*</sup>Equal contribution</span><span><sup>†</sup>Corresponding authors</span></div>
+      <div class="actions">
+        <a class="pill primary" href="#explore"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 10 5v10l-10 5-10-5V7zM2 7l10 5 10-5M12 12v10"/></svg>Explore 3D</a>
+      </div>
+    </div>
+
+    <section id="explore" aria-labelledby="scenes-title">
+      <div class="line">
+        <h2 id="scenes-title">Inside three rooms built with DeepSeek</h2>
+        <button id="motion">Pause videos</button>
+      </div>
+      <div class="grid" id="tours"></div>
+      <p class="note">DeepSeek-V4.1-Flash with ReconViaGen-Agent on ScanNet++. Select a room to orbit the scene, look inside or inspect individual meshes.</p>
+    </section>
+    <div class="summary">
+      <p>A kettle needs a curved mesh. A cabinet needs doors that open. ReconViaGen-Agent generates meshes for rigid objects and lets DeepSeek or Mistral write Blender code for the room, moving parts, materials and lights. The scene stays editable, and the VLM weights stay unchanged.</p>
+    </div>
+
+    <section id="method" aria-labelledby="method-title">
+      <div class="eyebrow">Method</div>
+      <h2 id="method-title">From RGB-D views to an editable Blender scene</h2>
+      <figure id="figure-2" class="method-figure" data-full="assets/method/dataset_pipeline-full.webp">
+        <figcaption>
+          <div class="line"><h3>Overview</h3>
+            <button class="full-link" aria-haspopup="dialog" aria-label="Full size, Overview">Full size ↗</button></div>
+          <p><strong>ReconViaGen-Agent</strong> turns calibrated RGB-D views and instance masks into an editable Blender scene. A dedicated 3D model generates complete meshes for rigid free-form objects. Once these meshes are aligned with the observed surfaces, an open-weight vision-language model builds the surrounding room in code, keeping doors, drawers, materials, and lights independently editable.</p>
+        </figcaption>
+        <button class="figure-preview" aria-haspopup="dialog" aria-label="Enlarge Overview">
+          <img loading="lazy" width="2400" height="1344" src="assets/method/dataset_pipeline.webp" alt="Two stages of scene reconstruction. The system aligns object meshes to RGB-D observations, then a coding agent constructs the surrounding scene in Blender.">
+        </button>
+      </figure>
+      <figure id="figure-4" class="method-figure" data-full="assets/method/agent_architecture-full.webp">
+        <figcaption>
+          <div class="line"><h3>Model Architecture</h3>
+            <button class="full-link" aria-haspopup="dialog" aria-label="Full size, Model Architecture">Full size ↗</button></div>
+          <p><strong>ReconViaGen-Occ</strong> combines multi-view RGB images, instance masks, and 3D point maps to generate a shared shape representation through iterative diffusion. A mesh decoder reconstructs the object’s geometry, while a parallel pose branch uses the generated shape and input views to predict its 9D pose in a single pass, including rotation, translation, and per-axis scale.</p>
+        </figcaption>
+        <button class="figure-preview" aria-haspopup="dialog" aria-label="Enlarge Model Architecture">
+          <img loading="lazy" width="2400" height="1351" src="assets/method/agent_architecture.webp" alt="ReconViaGen-Occ generates a canonical mesh, predicts a 9D pose conditioned on shape and ranks view pairs by confidence for the object benchmark.">
+        </button>
+      </figure>
+      <figure id="figure-5" class="method-figure" data-full="assets/method/inference_skill-full.webp">
+        <figcaption>
+          <div class="line"><h3>Skill Architecture</h3>
+            <button class="full-link" aria-haspopup="dialog" aria-label="Full size, Skill Architecture">Full size ↗</button></div>
+          <p><strong>A geometry-aware coding skill</strong> guides open-weight VLMs through four stages of scene construction. Using RGB-D feedback, the agent establishes the room layout, builds parametric fixtures, refines lighting and materials, and adds fine details.</p>
+        </figcaption>
+        <button class="figure-preview" aria-haspopup="dialog" aria-label="Enlarge Skill Architecture">
+          <img loading="lazy" width="2400" height="1067" src="assets/method/inference_skill.webp" alt="The coding agent checks a cabinet against the input, moves it back, adds door seams, corrects the material and adds missing handles.">
+        </button>
+      </figure>
+    </section>
+
+    <section id="citation">
+      <div class="line"><h2>Citation</h2><button id="copy">Copy BibTeX</button></div>
+      <pre id="bib">@techreport{reconviagenagent2026,
+  title = {{ReconViaGen-Agent: Enhancing Open-Weight VLMs for Editable Scene Reconstruction}},
+  author = {Xiao, Yingbo and Li, Zhenyu and Hu, Bin and Ma, Liujia and Sun, Zhengwentai and
+            Xu, Mutian and Chen, Yuantao and Chang, Jiahao and Han, Xiaoguang},
+  institution = {GenuX},
+  year = {2026}
+}</pre>
+    </section>
+  </main>
+  <footer class="wrap line"><span>ReconViaGen-Agent · GenuX</span><a href="#top">Back to top ↑</a></footer>
+  <dialog id="scene-dialog" aria-labelledby="viewer-title">
+    <div class="line"><strong id="viewer-title"></strong><button id="close" aria-label="Close viewer">Close ×</button></div>
+    <div id="viewer"></div>
+  </dialog>
+  <dialog id="image-dialog" aria-labelledby="image-title" aria-describedby="image-label">
+    <div class="figure-bar">
+      <div class="image-meta">
+        <strong id="image-title"></strong>
+        <span id="image-label" aria-live="polite"></span>
+      </div>
+      <div class="figure-controls">
+        <div id="image-nav" hidden>
+          <button id="prev-image" aria-label="Previous image at this camera" title="Previous image (←)">←</button>
+          <button id="next-image" aria-label="Next image at this camera" title="Next image (→)">→</button>
+        </div>
+        <button id="zoom-out" aria-label="Zoom out" title="Zoom out (−)">−</button>
+        <button id="zoom-fit" aria-label="Fit to window" title="Fit to window (0)">Fit</button>
+        <button id="zoom-in" aria-label="Zoom in" title="Zoom in (+)">+</button>
+        <button id="close-image" aria-label="Close image" title="Close (Esc)" autofocus>×</button>
+      </div>
+    </div>
+    <div id="enlarged" role="region" aria-label="Full-size image" tabindex="0"></div>
+  </dialog>
+</body>
+</html>
