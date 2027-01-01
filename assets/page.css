@@ -70,6 +70,8 @@ p { color:var(--body) }
 #demo figcaption { font-size:14px; color:var(--body); margin-top:5px }
 #demo figcaption button { min-height:44px; font-weight:500 }
 .chapters time { color:var(--accent); font-variant-numeric:tabular-nums; font-weight:650; margin-right:3px }
+.chapters[hidden] { display:none }
+@media(min-width:897px) { .chapters[hidden] + #demo-lounge { margin-inline-start:auto } }
 #demo #demo-lounge { color:var(--accent); font-weight:620 }
 #demo figcaption button:hover { color:var(--accent); text-decoration:underline }
 #demo-status { text-align:center }

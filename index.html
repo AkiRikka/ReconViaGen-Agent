@@ -6,7 +6,7 @@
   <title>ReconViaGen-Agent: Enhancing Open-Weight VLMs for Editable Scene Reconstruction</title>
   <meta name="description" content="ReconViaGen-Agent turns RGB-D views and object masks into editable Blender scenes. Explore reconstructions, compare results and inspect object meshes in ReconSceneNet.">
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="assets/page.css?v=20261230-explorer">
+  <link rel="stylesheet" href="assets/page.css?v=ffdb102da0de">
   <link rel="stylesheet" href="assets/kitchen.css?v=20261230-doors">
   <link rel="stylesheet" href="assets/dataset.css?v=20261230-television">
   <script type="importmap">
@@ -70,10 +70,10 @@
     <figure id="demo" aria-label="Project demo">
       <div class="demo-player">
         <video id="demo-film" width="1920" height="1080" controls playsinline preload="none"
-               poster="assets/media/demo/lounge.webp" src="assets/media/demo/reconviagen-agent.mp4?v=20261230-pair"
+               poster="assets/media/demo/lounge.webp" src="assets/media/demo/reconviagen-agent.mp4?v=271b656e0018"
                aria-label="ReconViaGen-Agent, 35-second demonstration" aria-describedby="demo-description">
-          <track kind="captions" src="assets/media/demo/en.vtt?v=20261230-pair" srclang="en" label="English">
-          <a href="assets/media/demo/reconviagen-agent.mp4?v=20261230-pair">Watch the 35-second demo</a>
+          <track kind="captions" src="assets/media/demo/en.vtt?v=621fc4fbf39d" srclang="en" label="English">
+          <a href="assets/media/demo/reconviagen-agent.mp4?v=271b656e0018">Watch the 35-second demo</a>
         </video>
         <button id="play-demo" type="button" hidden aria-label="Play demo, 35 seconds">
           <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3.8v16.4L20 12Z"/></svg>Play demo <time datetime="PT35S">0:35</time></span>
@@ -81,7 +81,7 @@
       </div>
       <figcaption>
         <p id="demo-description" class="sr-only">A 3D model reconstructs a toy from several views and places it behind a sofa. A moving divider compares the real lounge with the reconstruction. The video then shows the kitchen and studio before returning to the lounge.</p>
-        <div class="chapters" role="group" aria-label="Jump to a moment in the demo">
+        <div class="chapters" hidden role="group" aria-label="Jump to a moment in the demo">
           <button type="button" data-time="8"><time datetime="PT8S">0:08</time> Generate the mesh</button>
           <button type="button" data-time="13"><time datetime="PT13S">0:13</time> Align the object</button>
           <button type="button" data-time="22"><time datetime="PT22S">0:22</time> Compare with the photo</button>
