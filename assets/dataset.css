@@ -1,0 +1,116 @@
+/* ReconSceneNet. The two rooms share one inspector. */
+#object-explorer { margin-top:24px; font-size:14px }
+#object-explorer [hidden] { display:none }
+.dataset-head { margin-bottom:14px }
+#dataset-rooms,#dataset-rooms button,#room-objects,#room-objects button,#input-mode { display:flex; align-items:center }
+#dataset-rooms,.panorama-bar { gap:8px }
+#dataset-rooms button { gap:10px; border:1px solid var(--line); border-radius:10px; padding:6px 15px 6px 7px; min-height:46px; color:var(--body); font-weight:600 }
+#dataset-rooms img { border-radius:5px; object-fit:cover }
+#dataset-rooms button:hover,#room-objects button:hover,#input-mode button:hover { color:var(--accent); background:var(--soft) }
+#dataset-rooms [aria-pressed=true] { background:var(--soft); border-color:#9382c5; color:var(--accent) }
+.dataset-layout { display:grid; grid-template-columns:minmax(0,1.83fr) minmax(302px,1fr); gap:22px }
+#dataset-room { position:relative; overflow:hidden; isolation:isolate; border-radius:14px; background:#eeedf1; aspect-ratio:1.6 }
+#room-still,#room-still img,#room-panorama,#room-highlight,#room-markers { display:block; position:absolute; width:100%; height:100%; inset:0 }
+#room-still { cursor:zoom-in }
+#room-highlight { pointer-events:none; stroke:#fff; stroke-width:2px; stroke-opacity:.94; fill:#b999fb; fill-opacity:.16 }
+#room-highlight path { vector-effect:non-scaling-stroke }
+#room-markers { pointer-events:none }
+#room-markers button { position:absolute; transform:translate(-50%,-50%); width:44px; height:44px; pointer-events:auto; display:grid; place-items:center; border-radius:50%; touch-action:manipulation }
+#room-markers span,#room-objects span { border-radius:50%; display:grid; place-items:center; font-size:12px; font-weight:700; line-height:1; font-variant-numeric:tabular-nums }
+#room-markers span { width:27px; height:27px; border:2px solid white; color:var(--ink); background:#fffffff5; box-shadow:0 1px 7px #1611296b,0 0 0 4px #241c3938; transition:transform .14s ease }
+#room-markers button:hover span,#room-markers button:focus-visible span { transform:scale(1.12) }
+#room-markers [aria-pressed=true] span { color:white; background:var(--accent); box-shadow:0 1px 7px #1c073f57,0 0 0 5px #ffffff54 }
+#room-objects { margin-top:8px; gap:4px }
+#room-objects button { justify-content:center; gap:8px; min-height:44px; padding:6px 12px; color:var(--body); font-weight:590; border-radius:9px }
+#room-objects span { color:var(--body); background:#ebebf1; width:21px; height:21px }
+#room-objects [aria-pressed=true] { color:var(--accent); background:var(--soft) }
+#room-objects [aria-pressed=true] span { color:white; background:var(--accent) }
+.panorama-bar { position:absolute; left:12px; right:12px; bottom:12px; pointer-events:none; display:flex; align-items:center; justify-content:space-between }
+.panorama-bar button,#room-zoom { display:flex; align-items:center; justify-content:center; pointer-events:auto }
+#room-look,#room-zoom { background:#19172cbd; backdrop-filter:blur(10px); border:1px solid #ffffff47; color:white; border-radius:10px }
+#room-look { gap:6px; padding:0 12px; height:40px; font-size:13px; font-weight:620 }
+#room-look svg { height:21px; width:21px; stroke-linecap:round }
+#room-look:hover,#room-zoom button:hover:not(:disabled) { background:var(--ink) }
+#room-zoom button { width:39px; height:38px; font-size:20px; border-radius:9px }
+#room-zoom button:disabled { opacity:.45; cursor:default }
+#room-panorama,#mesh-canvas { cursor:grab; touch-action:none; outline-offset:-4px }
+#room-panorama:active,#mesh-canvas:active { cursor:grabbing }
+.dataset-inspector { display:grid; grid-template-rows:minmax(0,1fr) auto; gap:11px; min-width:0 }
+#object-mesh { position:relative; border-radius:14px; background:linear-gradient(#f7f7fa,#f1f1f6); overflow:hidden; min-height:186px }
+#object-mesh img,#mesh-canvas { position:absolute; width:100%; height:100%; display:block; inset:0 }
+#object-mesh img { object-fit:contain; padding:27px 12px; pointer-events:none; filter:drop-shadow(0 7px 6px #231a461a) }
+#mesh-canvas { filter:drop-shadow(0 6px 5px #231a4617) }
+#mesh-title,#mesh-hint { position:absolute; left:15px; pointer-events:none; z-index:1 }
+#mesh-title { font-size:17px; line-height:1.25; font-weight:630; margin:0; top:12px; letter-spacing:-.018em }
+#mesh-mode { position:absolute; bottom:6px; right:8px; display:flex; align-items:center; gap:1px; padding:2px; border-radius:9px; background:#e5e5ed; font-size:12px; font-weight:590 }
+#mesh-mode button { padding:4px 11px; border-radius:7px; color:var(--body); min-height:31px }
+#mesh-mode button:hover { color:var(--accent) }
+#mesh-mode button[aria-pressed=true] { background:white; box-shadow:0 1px 4px #1b144321; color:var(--accent) }
+#mesh-hint { bottom:14px; font-size:12px; font-weight:500; color:#616174 }
+#mesh-reset { display:grid; place-items:center; position:absolute; right:3px; top:2px; width:42px; height:42px; border-radius:12px; color:var(--body) }
+#mesh-reset:hover { color:var(--accent); background:#eae6f5 }
+.dataset-observations .line { gap:6px; margin-bottom:9px; flex-wrap:wrap }
+.dataset-observations strong { font-weight:625 }
+#input-mode { gap:2px; font-size:13px; padding:3px; background:#f2f2f6; border-radius:9px }
+#input-mode button { color:var(--body); min-height:34px; border-radius:7px; font-weight:580; padding:5px 10px }
+#input-mode button[aria-pressed=true] { background:white; box-shadow:0 1px 4px #1b144321; color:var(--accent) }
+#input-photos { display:grid; grid-template-columns:1fr 1fr; gap:8px }
+#input-photos button { border-radius:9px; overflow:hidden; cursor:zoom-in; aspect-ratio:4/3; background:#f2f2f6 }
+#input-photos button:hover { outline:2px solid #b8aadf; outline-offset:1px }
+#input-photos img { display:block; width:100%; height:100% }
+#overlay-key { margin-top:4px }
+#overlay-key span { font-weight:620; color:#10764e }
+#overlay-key span+span { color:#aa4405 }
+#dataset-status:empty { display:none }
+.pose-review .pose-example { margin-top:4px }
+@media(max-width:990px) {
+  .dataset-layout { gap:14px }
+  #input-mode button { padding-inline:7px }
+  #room-objects button { padding-inline:10px }
+}
+@media(max-width:840px) {
+  .dataset-layout { grid-template-columns:1fr }
+  .dataset-inspector { grid-template-rows:auto; grid-template-columns:1fr 1.12fr; gap:14px }
+  #object-mesh { min-height:170px }
+  .dataset-observations { align-content:center }
+  #room-objects { justify-content:center }
+}
+@media(max-width:680px) {
+  #dataset-rooms button { gap:7px; padding-right:11px; font-size:13px }
+  #dataset-rooms img { width:39px; height:26px }
+  .dataset-inspector { grid-template-columns:1fr 1.05fr; gap:10px }
+  .dataset-observations .line { gap:4px }
+  #mesh-title { top:10px; left:12px; font-size:15px }
+  #mesh-hint { bottom:14px; left:12px; font-size:11px }
+  #mesh-mode button { padding-inline:8px }
+  #room-objects button { gap:6px }
+  #room-markers span { height:23px; width:23px; font-size:11px }
+  .panorama-bar { left:8px; right:8px; bottom:8px }
+  #room-look { font-size:12px; padding:0 9px; gap:4px }
+  #room-zoom button { width:36px }
+}
+@media(max-width:520px) {
+  #object-explorer { margin-top:16px }
+  .dataset-head { gap:4px; margin-bottom:10px }
+  #dataset-rooms { gap:5px }
+  #dataset-rooms button { min-height:44px; gap:5px; padding:5px 7px; font-size:12px }
+  #dataset-rooms img { width:31px; height:24px }
+  #dataset-room { border-radius:11px }
+  #room-objects { margin-top:6px; gap:2px }
+  #room-objects button { font-size:13px; padding-inline:8px; flex:1 1 auto; gap:5px }
+  #room-objects span { width:18px; height:18px; font-size:11px }
+  .dataset-layout { gap:10px }
+  .dataset-inspector { grid-template-columns:1fr }
+  #mesh-mode button { min-height:33px; padding-inline:13px }
+  #object-mesh { min-height:190px; height:52vw; max-height:225px }
+  #input-mode button { min-height:37px; padding-inline:9px }
+}
+@media(max-width:390px) {
+  #dataset-rooms img { display:none }
+  #input-mode button { font-size:12px; padding-inline:7px }
+  #room-objects button { padding-inline:4px; font-size:12px }
+  #room-objects span { width:17px; height:17px }
+}
+@media(prefers-reduced-motion:reduce) {
+  #room-markers span { transition:none }
+}

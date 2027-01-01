@@ -1,0 +1,66 @@
+/* Keep the photograph in place while the controls change. */
+.edit-jump { color:var(--accent); font-weight:550; white-space:nowrap; display:inline-block }
+.edit-jump:hover { text-decoration:underline }
+#edit .line + p { margin-top:10px; max-width:960px; text-wrap:balance }
+.edit-layout { margin-top:22px; display:grid; grid-template-columns:minmax(0,2.2fr) minmax(296px,1fr); gap:clamp(24px,3.2vw,42px); align-items:center }
+#edit-preview { display:block; position:relative; width:100%; background:#f2f2f6; border-radius:14px; aspect-ratio:8/5; overflow:hidden; cursor:zoom-in }
+#edit-preview img { display:block; width:100%; height:auto }
+#edit-preview:hover { box-shadow:0 0 0 2px var(--accent) }
+#edit-badge { position:absolute; top:14px; left:14px; border-radius:18px; padding:5px 14px; color:white; background:#19182bcf; font-size:14px; font-weight:600 }
+#edit-preview[aria-busy=true] { cursor:progress }
+#kitchen-edits { display:grid; gap:clamp(8px,.85vw,12px); font-size:15px; font-weight:600 }
+.edit-row { display:grid; gap:3px; line-height:1.25 }
+.edit-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px; padding:4px; background:#f2f2f6; border-radius:11px }
+.edit-pair label { display:block; position:relative; cursor:pointer }
+.edit-pair input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer }
+.edit-pair span,.edit-actions button { display:flex; align-items:center; justify-content:center; gap:7px; min-height:44px; border-radius:8px; text-align:center; font-size:14px; color:var(--body); line-height:1.3 }
+.edit-pair label:hover span { color:var(--accent) }
+.edit-pair input:focus-visible + span { outline:3px solid #9376e3; outline-offset:2px }
+.edit-pair input:checked + span { color:var(--accent); background:white; box-shadow:0 1px 4px #1b144321 }
+.edit-pair i { width:15px; height:15px; border-radius:50%; box-shadow:inset 0 0 0 1px #19182b21 }
+.edit-pair .maple { background:#dcad75 }
+.edit-pair .paint { background:#73934e }
+#kitchen-edits:has(input[name="lamps"][value="4"]:checked) .paint { background:#729eac }
+.edit-pair .warm { background:#ffcd77 }
+.edit-pair .neutral { background:#f8f6ed }
+.edit-actions { display:flex; align-items:center; justify-content:space-between; gap:14px }
+#edit-compare { flex:1; color:var(--accent); background:var(--soft); padding:5px 12px }
+#edit-compare:hover { background:#e9e3f9 }
+#edit-reset { padding-inline:9px }
+#edit-reset:hover:enabled { color:var(--accent) }
+#edit-reset:disabled { opacity:.55; cursor:default }
+@media(min-width:901px) and (max-width:1110px) {
+  .edit-row { gap:2px }
+  #kitchen-edits { gap:7px }
+  .edit-pair span,.edit-actions button { min-height:38px }
+}
+@media(max-width:900px) {
+  .edit-layout { grid-template-columns:1fr; gap:16px; margin-top:16px }
+  #kitchen-edits { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 20px }
+  .edit-actions { grid-column:1/-1 }
+  #edit-compare { max-width:calc(50% - 10px) }
+}
+@media(min-width:621px) and (max-width:900px) {
+  .edit-row:last-child { grid-column:1/-1; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:16px }
+}
+@media(max-width:620px) {
+  #kitchen-edits { grid-template-columns:1fr; gap:8px; font-size:14px }
+  .edit-actions { margin-bottom:5px }
+  #edit-compare { max-width:none }
+  .edit-row { grid-template-columns:minmax(105px,1fr) minmax(0,2.15fr); align-items:center }
+  .edit-pair { padding:3px; gap:2px }
+  .edit-pair span { font-size:13px; gap:5px }
+  .edit-pair i { width:12px; height:12px }
+  #edit-badge { font-size:12px; left:10px; top:10px }
+}
+@media(max-width:420px) {
+  #edit .line { gap:6px }
+  #edit .line button { font-size:13px }
+  #kitchen-edits { font-size:13px }
+  .edit-row { grid-template-columns:100px minmax(0,1fr); gap:3px }
+  .edit-pair span { font-size:12px }
+}
+@media(max-width:355px) {
+  .edit-row { grid-template-columns:89px minmax(0,1fr) }
+  #kitchen-edits { font-size:12px }
+}

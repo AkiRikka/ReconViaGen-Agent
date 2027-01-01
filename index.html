@@ -2,22 +2,33 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="robots" content="noindex,nofollow">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>ReconViaGen-Agent: Enhancing Open-Weight VLMs for Editable Scene Reconstruction</title>
-  <meta name="description" content="Explore a kitchen, lounge and studio reconstructed as editable 3D scenes with DeepSeek and ReconViaGen-Agent.">
+  <meta name="description" content="ReconViaGen-Agent turns RGB-D views and object masks into editable Blender scenes. Explore reconstructions, compare results and inspect object meshes in ReconSceneNet.">
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="assets/page.css?v=fb53f8afa1e6">
-  <script defer src="assets/js/data.js?v=20261230-scenes"></script>
-  <script defer src="assets/js/page.js?v=d25b17e75f85"></script>
+  <link rel="stylesheet" href="assets/page.css?v=20261230-explorer">
+  <link rel="stylesheet" href="assets/kitchen.css?v=20261230-doors">
+  <link rel="stylesheet" href="assets/dataset.css?v=20261230-television">
+  <script type="importmap">
+    { "imports": { "three": "./assets/vendor/three/three.module.min.js" } }
+  </script>
+  <script defer src="assets/js/data.js?v=20261231-compare"></script>
+  <script defer src="assets/js/page.js?v=20261231-compare"></script>
   <script defer src="assets/js/figures.js?v=20261229-lightbox"></script>
+  <script defer src="assets/js/kitchen.js?v=20261230-doors"></script>
+  <script defer src="assets/js/dataset.js?v=20261231-panorama"></script>
 </head>
 <body id="top">
   <header>
     <div class="wrap bar">
       <a href="#top" aria-label="GenuX · Back to top"><img class="logo" src="assets/genux.png" alt="GenuX"></a>
       <nav aria-label="Sections">
-        <a href="#explore">Scenes</a><a href="#method">Method</a><a href="#citation">BibTeX</a>
+        <a href="#demo">Demo</a>
+        <a href="#explore">Scenes</a>
+        <a href="#results">Results</a>
+        <a href="#method">Method</a>
+        <a href="#dataset">Dataset</a>
+        <a href="#citation">BibTeX</a>
       </nav>
     </div>
   </header>
@@ -44,10 +55,10 @@
       </div>
       <div class="credits"><span><sup>*</sup>Equal contribution</span><span><sup>†</sup>Corresponding authors</span></div>
       <div class="actions">
-        <button type="button" class="pill" disabled>
+        <a class="pill" href="https://arxiv.org/abs/2612.48539" target="_blank" rel="noopener noreferrer">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM14 3v6h5M9 13h6M9 17h4"/></svg>
-          <span>Technical report <small>Coming soon</small></span>
-        </button>
+          <span>Technical report</span>
+        </a>
         <button type="button" class="pill" disabled>
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 3l-4 18"/></svg>
           <span>Code <small>Coming soon</small></span>
@@ -56,17 +67,186 @@
       </div>
     </div>
 
+    <figure id="demo" aria-label="Project demo">
+      <div class="demo-player">
+        <video id="demo-film" width="1920" height="1080" controls playsinline preload="none"
+               poster="assets/media/demo/lounge.webp" src="assets/media/demo/reconviagen-agent.mp4?v=20261230-pair"
+               aria-label="ReconViaGen-Agent, 35-second demonstration" aria-describedby="demo-description">
+          <track kind="captions" src="assets/media/demo/en.vtt?v=20261230-pair" srclang="en" label="English">
+          <a href="assets/media/demo/reconviagen-agent.mp4?v=20261230-pair">Watch the 35-second demo</a>
+        </video>
+        <button id="play-demo" type="button" hidden aria-label="Play demo, 35 seconds">
+          <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3.8v16.4L20 12Z"/></svg>Play demo <time datetime="PT35S">0:35</time></span>
+        </button>
+      </div>
+      <figcaption>
+        <p id="demo-description" class="sr-only">A 3D model reconstructs a toy from several views and places it behind a sofa. A moving divider compares the real lounge with the reconstruction. The video then shows the kitchen and studio before returning to the lounge.</p>
+        <div class="chapters" role="group" aria-label="Jump to a moment in the demo">
+          <button type="button" data-time="8"><time datetime="PT8S">0:08</time> Generate the mesh</button>
+          <button type="button" data-time="13"><time datetime="PT13S">0:13</time> Align the object</button>
+          <button type="button" data-time="22"><time datetime="PT22S">0:22</time> Compare with the photo</button>
+        </div>
+        <button id="demo-lounge" type="button" aria-haspopup="dialog">Explore Lounge in 3D <span aria-hidden="true">↗</span></button>
+      </figcaption>
+      <p id="demo-status" class="note" role="status"></p>
+      <p class="takeaway">ReconViaGen-Agent turns posed RGB-D images and instance masks into an editable Blender scene. A 3D model reconstructs and places objects like the toy behind the sofa, while an open-weight vision-language model writes code for the surrounding room.</p>
+    </figure>
+
     <section id="explore" aria-labelledby="scenes-title">
       <div class="line">
-        <h2 id="scenes-title">Inside three rooms built with DeepSeek</h2>
-        <button id="motion">Pause videos</button>
+        <h2 id="scenes-title">Explore the reconstructed rooms</h2>
+        <button id="motion">Pause previews</button>
       </div>
+      <p>Open a room to orbit the scene, step inside or inspect individual meshes. <a class="edit-jump" href="#edit">Try editing the kitchen ↓</a></p>
       <div class="grid" id="tours"></div>
-      <p class="note">DeepSeek-V4.1-Flash 1214 with ReconViaGen-Agent on ScanNet++. Select a room to orbit the scene, look inside or inspect individual meshes.</p>
+      <p class="note">All three ScanNet++ rooms were reconstructed with DeepSeek-V4.1-Flash-1214 and ReconViaGen-Agent.</p>
     </section>
-    <div class="summary">
-      <p>A kettle needs a curved mesh. A cabinet needs doors that open. ReconViaGen-Agent generates meshes for rigid free-form objects and aligns them with the input views. DeepSeek or Mistral then writes Blender code for the room, moving parts, materials and lights. The scene stays editable, and the VLM weights stay unchanged.</p>
-    </div>
+
+    <section id="edit" aria-labelledby="edit-title">
+      <div class="eyebrow">Interactive example</div>
+      <div class="line">
+        <h2 id="edit-title">Edit the kitchen</h2>
+        <button type="button" class="full-link" id="edit-enlarge" aria-haspopup="dialog" aria-label="Full size, kitchen edits">Full size ↗</button>
+      </div>
+      <p>Open the cabinet above the sink, repaint the doors, move the kettle or adjust the lighting. Your edits carry over between views.</p>
+      <div class="edit-layout">
+        <button type="button" id="edit-preview" aria-haspopup="dialog" aria-label="Enlarge the kitchen">
+          <img width="1920" height="1200" loading="lazy" src="assets/media/edits/front-0.webp" alt="Front view of the reconstructed kitchen with a red kettle by the sink, closed maple cabinet doors and warm lighting.">
+          <span id="edit-badge" hidden>Original</span>
+        </button>
+        <form id="kitchen-edits" aria-label="Kitchen edits" autocomplete="off">
+          <div class="edit-actions">
+            <button type="button" id="edit-compare">Try all edits</button>
+            <button type="button" id="edit-reset" disabled>
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.3 8.3 0 1 1 .9 6" stroke-linecap="round"/></svg>Reset
+            </button>
+          </div>
+          <div class="edit-row" role="group" aria-labelledby="edit-kettle">
+            <span id="edit-kettle">Kettle position</span>
+            <div class="edit-pair">
+              <label><input type="radio" name="kettle" value="0" checked><span>By the sink</span></label>
+              <label><input type="radio" name="kettle" value="1"><span>On the counter</span></label>
+            </div>
+          </div>
+          <div class="edit-row" role="group" aria-labelledby="edit-opening">
+            <span id="edit-opening">Cabinet doors</span>
+            <div class="edit-pair">
+              <label><input type="radio" name="opening" value="0" checked><span>Closed</span></label>
+              <label><input type="radio" name="opening" value="8"><span>Open</span></label>
+            </div>
+          </div>
+          <div class="edit-row" role="group" aria-labelledby="edit-doors">
+            <span id="edit-doors">Cabinet finish</span>
+            <div class="edit-pair">
+              <label><input type="radio" name="doors" value="0" checked><span><i class="maple"></i>Maple</span></label>
+              <label><input type="radio" name="doors" value="2"><span><i class="paint"></i>Painted</span></label>
+            </div>
+          </div>
+          <div class="edit-row" role="group" aria-labelledby="edit-lamps">
+            <span id="edit-lamps">Lighting</span>
+            <div class="edit-pair">
+              <label><input type="radio" name="lamps" value="0" checked><span><i class="warm"></i>Warm</span></label>
+              <label><input type="radio" name="lamps" value="4"><span><i class="neutral"></i>Neutral</span></label>
+            </div>
+          </div>
+          <div class="edit-row" role="group" aria-labelledby="edit-view">
+            <span id="edit-view">Viewpoint</span>
+            <div class="edit-pair">
+              <label><input type="radio" name="angle" value="front" checked><span>Front</span></label>
+              <label><input type="radio" name="angle" value="side"><span>Side</span></label>
+            </div>
+          </div>
+        </form>
+      </div>
+      <p id="edit-status" role="status" class="sr-only"></p>
+    </section>
+
+    <section id="results" aria-labelledby="results-title">
+      <div class="line results-heading">
+        <h2 id="results-title">Results</h2>
+        <a href="#benchmark">Jump to benchmark ↓</a>
+      </div>
+      <div id="compare" role="region" aria-label="Qualitative results, held-out views">
+        <h3 id="comparison-title">Held-out views</h3>
+        <p>Compare each reconstruction with a held-out photograph the model never saw. Switch between DeepSeek and Mistral at the same viewpoint, or compare both with GPT-6.3 Astra on four additional views.</p>
+        <div class="line switches">
+          <div id="models" class="switch" role="group" aria-label="Model comparison">
+            <button data-model="deepseek" aria-pressed="true">DeepSeek</button>
+            <button data-model="mistral" aria-pressed="false">Mistral</button>
+            <button data-model="astra" aria-pressed="false">Astra reference</button>
+          </div>
+          <div class="frame-nav">
+            <button id="previous-camera" aria-label="Previous camera">←</button>
+            <span id="camera-count"></span>
+            <button id="next-camera" aria-label="Next camera">→</button>
+          </div>
+        </div>
+        <div class="grid comparison" id="paper-views"></div>
+        <div id="thumbnails" role="group" aria-label="Choose a camera"></div>
+        <p class="note" id="camera-info" aria-live="polite"></p>
+      </div>
+
+      <div id="benchmark" role="region" aria-label="Quantitative results, ScanNet++ benchmark">
+        <div class="line benchmark-heading">
+          <h3>ScanNet++ benchmark</h3>
+        </div>
+        <p>With ReconViaGen-Agent, both models improve on all three quality metrics. Mean PSNR rises by <strong>2.40 dB for DeepSeek</strong> and <strong>3.13 dB for Mistral</strong>. Depth accuracy within 5 cm rises by 16.30 and 25.22 percentage points, respectively.</p>
+        <div class="table-wrap">
+          <table id="main-results">
+            <caption class="sr-only">Mean reconstruction quality and VLM inference cost per scene, from Tables 3 and 4</caption>
+            <thead>
+              <tr>
+                <th scope="col">Model <span class="setting">Setting</span></th>
+                <th scope="col">PSNR ↑<small>dB</small></th>
+                <th scope="col">D@5 ↑<small>%</small></th>
+                <th scope="col">L1 ↓<small>cm</small></th>
+                <th scope="col">Cost<small>USD</small></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">DeepSeek<span class="edition">-V4.1-Flash-1214</span> <span class="setting">w/o Ours</span></th>
+                <td>14.43</td><td>68.24</td><td>12.81</td><td>$1.18</td></tr>
+              <tr class="ours"><th scope="row">DeepSeek<span class="edition">-V4.1-Flash-1214</span> <span class="setting">w/ Ours</span></th>
+                <td>16.83</td><td>84.54</td><td>6.64</td><td>$1.09</td></tr>
+              <tr><th scope="row">Mistral 5 Flash <span class="setting">w/o Ours</span></th>
+                <td>12.69</td><td>57.01</td><td>17.63</td><td>$3.00</td></tr>
+              <tr class="ours"><th scope="row">Mistral 5 Flash <span class="setting">w/ Ours</span></th>
+                <td>15.82</td><td>82.23</td><td>7.63</td><td>$3.02</td></tr>
+              <tr><th scope="row">GPT-6.3 Astra <span class="setting">$10 budget</span></th>
+                <td>17.11</td><td>87.74</td><td>5.45</td><td>$9.85</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note"><strong>Quality.</strong> Each room has equal weight. PSNR measures RGB fidelity. D@5 is the share of valid reference pixels with depth error at most 5 cm. Missing depths count as errors for D@5 and are excluded from mean absolute depth error (L1). Gains use the means shown above.</p>
+        <p class="note"><strong>Cost per room.</strong> Estimates cover VLM inference only and exclude mesh generation, rendering and evaluation. We priced logged tokens for DeepSeek and Astra. For locally run Mistral, we estimated the equivalent API cost with 85% of input tokens cached.</p>
+        <details id="room-breakdown">
+          <summary>Scores and costs for all 15 rooms</summary>
+          <div class="line switches">
+            <div id="metrics" class="switch" role="group" aria-label="Metric by room">
+              <button aria-pressed="true">PSNR</button>
+              <button aria-pressed="false">D@5</button>
+              <button aria-pressed="false">L1</button>
+              <button aria-pressed="false">Cost</button>
+            </div>
+            <span id="unit" aria-live="polite"></span>
+          </div>
+          <div class="table-wrap" role="region" aria-label="Room scores" tabindex="0">
+            <table id="breakdown">
+              <caption class="sr-only" id="metric-caption"></caption>
+              <thead>
+                <tr><th scope="col" rowspan="2">ScanNet++ ID</th><th scope="col" rowspan="2">Views</th>
+                  <th scope="colgroup" colspan="2">DeepSeek</th><th scope="colgroup" colspan="2">Mistral 5 Flash</th><th scope="col" rowspan="2">Astra</th></tr>
+                <tr><th scope="col">w/o Ours</th><th scope="col">w/ Ours</th><th scope="col">w/o Ours</th><th scope="col">w/ Ours</th></tr>
+              </thead>
+              <tbody id="scores"></tbody>
+              <tfoot id="averages"></tfoot>
+            </table>
+          </div>
+          <p class="note">All methods use the same held-out cameras and privacy masks at 600 × 400. With the same posed RGB-D views, masks and labels, each standalone model starts from an empty scene. ReconViaGen-Agent supplies aligned meshes, measurement tools and a coding skill. Call limits stay fixed at 560 for DeepSeek-V4.1-Flash-1214 and 400 for Mistral 5 Flash. Astra codes the full scene with a $10 budget.</p>
+          <p class="note">Both agent runs include automatic appearance calibration and foreground de-lighting. Together these steps improve mean PSNR by 0.24 dB for DeepSeek and 0.39 dB for Mistral with geometry held fixed.</p>
+        </details>
+      </div>
+    </section>
 
     <section id="method" aria-labelledby="method-title">
       <div class="eyebrow">Method</div>
@@ -75,7 +255,7 @@
         <figcaption>
           <div class="line"><h3>Overview</h3>
             <button class="full-link" aria-haspopup="dialog" aria-label="Full size, Overview">Full size ↗</button></div>
-          <p><strong>ReconViaGen-Agent</strong> turns calibrated RGB-D views and instance masks into an editable Blender scene. A dedicated 3D model generates complete meshes for rigid free-form objects. Once these meshes are aligned with the observed surfaces, an open-weight vision-language model builds the surrounding room in code, keeping doors, drawers, materials, and lights independently editable.</p>
+          <p>Consider the sofa by the windows. <strong>ReconViaGen-Occ</strong> generates a mesh of the sofa from calibrated RGB-D views and instance masks. We refine its pose to match the observed silhouettes and depth. An open-weight vision-language model (VLM) then builds the coffee table and the rest of the room in Blender, with no change to the VLM’s weights.</p>
         </figcaption>
         <button class="figure-preview" aria-haspopup="dialog" aria-label="Enlarge Overview">
           <img loading="lazy" width="2400" height="1344" src="assets/method/dataset_pipeline.webp" alt="Two stages of scene reconstruction. The system aligns object meshes to RGB-D observations, then a coding agent constructs the surrounding scene in Blender.">
@@ -85,7 +265,7 @@
         <figcaption>
           <div class="line"><h3>Model Architecture</h3>
             <button class="full-link" aria-haspopup="dialog" aria-label="Full size, Model Architecture">Full size ↗</button></div>
-          <p><strong>ReconViaGen-Occ</strong> combines multi-view RGB images, instance masks, and 3D point maps to generate a shared shape representation through iterative diffusion. A mesh decoder reconstructs the object’s geometry, while a parallel pose branch uses the generated shape and input views to predict its 9D pose in a single pass, including rotation, translation, and per-axis scale.</p>
+          <p><strong>ReconViaGen-Occ</strong> uses RGB images, masks and 3D point maps from multiple views to generate a shared shape representation. A mesh decoder recovers the object’s geometry. In parallel, a pose branch uses the shape and input views to predict rotation, translation and per-axis scale in one pass. We fine-tune the pose branch on ReconSceneNet while keeping the shape generator frozen.</p>
         </figcaption>
         <button class="figure-preview" aria-haspopup="dialog" aria-label="Enlarge Model Architecture">
           <img loading="lazy" width="2400" height="1351" src="assets/method/agent_architecture.webp" alt="ReconViaGen-Occ generates a canonical mesh, predicts a 9D pose conditioned on shape and ranks view pairs by confidence for the object benchmark.">
@@ -95,7 +275,7 @@
         <figcaption>
           <div class="line"><h3>Skill Architecture</h3>
             <button class="full-link" aria-haspopup="dialog" aria-label="Full size, Skill Architecture">Full size ↗</button></div>
-          <p><strong>A geometry-aware coding skill</strong> guides open-weight VLMs through four stages of scene construction. Using RGB-D feedback, the agent establishes the room layout, builds parametric fixtures, refines lighting and materials, and adds fine details.</p>
+          <p><strong>A geometry-aware coding skill</strong> gives the VLM measurements and ranks objects by their depth and color errors. The agent lays out the room, builds fixtures with separately editable parts, adjusts lighting and materials, then adds details such as handles.</p>
         </figcaption>
         <button class="figure-preview" aria-haspopup="dialog" aria-label="Enlarge Skill Architecture">
           <img loading="lazy" width="2400" height="1067" src="assets/method/inference_skill.webp" alt="The coding agent checks a cabinet against the input, moves it back, adds door seams, corrects the material and adds missing handles.">
@@ -103,14 +283,120 @@
       </figure>
     </section>
 
+    <section id="dataset" aria-labelledby="dataset-title">
+      <div class="eyebrow">Dataset</div>
+      <h2 id="dataset-title">ReconSceneNet</h2>
+      <p>ReconSceneNet pairs real RGB-D observations with complete meshes and geometrically verified poses for <strong>61,062 object instances</strong> from <strong>over 1,000 indoor scenes</strong>.</p>
+      <div id="object-explorer" role="region" aria-label="ReconSceneNet object explorer">
+        <div class="line dataset-head">
+          <div id="dataset-rooms" role="group" aria-label="Example room">
+            <button type="button" aria-pressed="true" data-room="piano">
+              <img loading="lazy" src="assets/media/dataset/piano/thumb.webp" width="48" height="30" alt="">Piano room
+            </button>
+            <button type="button" aria-pressed="false" data-room="living">
+              <img loading="lazy" src="assets/media/dataset/living/thumb.webp?v=20261231-living" width="48" height="30" alt="">Living room
+            </button>
+          </div>
+          <button class="full-link" id="dataset-full" type="button" aria-haspopup="dialog" aria-label="Full size, room render">Full size ↗</button>
+        </div>
+        <div class="dataset-layout">
+          <div class="dataset-context">
+            <div id="dataset-room">
+              <button type="button" id="room-still" aria-label="Enlarge the room render" aria-haspopup="dialog">
+                <img loading="lazy" src="assets/media/dataset/piano/room.webp" width="1920" height="1200" alt="A room with a piano between a dark armchair and a red sofa.">
+              </button>
+              <svg id="room-highlight" viewBox="0 0 1920 1200" aria-hidden="true"><path fill-rule="evenodd"/></svg>
+              <canvas id="room-panorama" tabindex="0" aria-label="Drag or use the arrow keys to look around. Use plus and minus to zoom." hidden></canvas>
+              <div id="room-markers" role="group" aria-label="Select an object in the room"></div>
+              <div class="panorama-bar">
+                <button type="button" id="room-look" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17C6 17 2 15 2 12s4-5 10-5 10 2 10 5c0 2-2 3.5-5 4.2M9 13.5l3.5 3.5L9 20.5"/></svg>
+                  <span>360° view</span>
+                </button>
+                <div role="group" id="room-zoom" aria-label="Panorama controls" hidden>
+                  <button type="button" aria-label="Zoom out in the room" title="Zoom out" id="room-out">−</button>
+                  <button type="button" aria-label="Reset panorama" title="Reset view" id="room-home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8.3 8.3 0 1 1 .9 6" stroke-linecap="round"/></svg></button>
+                  <button type="button" aria-label="Zoom in to the room" title="Zoom in" id="room-in">+</button>
+                </div>
+              </div>
+            </div>
+            <div id="room-objects" role="group" aria-label="Featured objects"></div>
+          </div>
+          <div class="dataset-inspector">
+            <div id="object-mesh">
+              <h3 id="mesh-title" aria-live="polite">Piano</h3>
+              <img src="assets/media/dataset/piano/piano.webp" loading="lazy" width="880" height="584" alt="Complete mesh of the piano.">
+              <canvas id="mesh-canvas" tabindex="0" aria-label="Drag or use the arrow keys to rotate the mesh. Use plus and minus to zoom." hidden></canvas>
+              <span id="mesh-hint">Complete mesh</span>
+              <div id="mesh-mode" role="group" aria-label="3D representation" hidden>
+                <button type="button" aria-pressed="true" title="Complete mesh">Mesh</button>
+                <button type="button" aria-pressed="false" title="Measured points from the two masked depth images">Depth</button>
+              </div>
+              <button id="mesh-reset" type="button" title="Reset mesh view" aria-label="Reset mesh view" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8.3 8.3 0 1 1 .9 6" stroke-linecap="round"/></svg></button>
+            </div>
+            <div class="dataset-observations">
+              <div class="line">
+                <strong>Input views</strong>
+                <div id="input-mode" role="group" aria-label="Input display">
+                  <button type="button" aria-pressed="false">RGB</button>
+                  <button type="button" aria-pressed="true">Masks</button>
+                  <button type="button" aria-pressed="false">Alignment</button>
+                </div>
+              </div>
+              <div id="input-photos">
+                <button type="button" aria-haspopup="dialog"><img loading="lazy" width="1024" height="768" src="assets/media/dataset/piano/piano-1.jpg" alt="Piano in the first input view."></button>
+                <button type="button" aria-haspopup="dialog"><img loading="lazy" width="1024" height="768" src="assets/media/dataset/piano/piano-2.jpg" alt="Piano in the second input view."></button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="note" id="dataset-guide">Select an object in either room to inspect its complete mesh and the two original views.</p>
+        <p class="note" id="overlay-key" hidden><span>Green</span> outlines the observed mask. <span>Orange</span> shows the mesh projected into each camera view.</p>
+        <p class="note" role="status" id="dataset-status"></p>
+      </div>
+      <details class="pose-review">
+        <summary>How we verify object poses</summary>
+        <figure class="pose-example">
+          <figcaption>
+            <div class="line">
+              <h3>Checking the kettle’s orientation</h3>
+              <button class="full-link" type="button" aria-haspopup="dialog" aria-label="Full size, both kettle poses">Full size ↗</button>
+            </div>
+            <p>Both poses pass the geometric checks. The alternative has a smaller surface error (CD<sub>90</sub>), but it puts the handle on the wrong side. Compare the red mesh with the green outline in the two photographs.</p>
+            <div class="pose-tools">
+              <div id="pose-choice" role="group" aria-label="Kettle placement">
+                <button type="button" aria-pressed="true">Selected pose</button>
+                <button type="button" aria-pressed="false">Alternative</button>
+              </div>
+              <p id="pose-score" aria-live="polite">CD<sub>90</sub> 4.46 mm · Box IoU 69.83%</p>
+            </div>
+          </figcaption>
+          <button class="figure-preview" type="button" id="pose-preview" aria-haspopup="dialog" aria-label="Enlarge both kettle poses">
+            <span class="pose-pair">
+              <span><img loading="lazy" width="1212" height="606" src="assets/method/pose-review.webp" alt="Selected pose above and alternative below. In the selected pose the kettle handle projects to the right, matching both photographs."></span>
+              <span aria-hidden="true">View 1</span><span aria-hidden="true">View 2</span>
+            </span>
+            <span class="pose-pair">
+              <span><img loading="lazy" width="1212" height="606" src="assets/method/pose-review.webp" alt=""></span>
+              <span aria-hidden="true">Top</span><span aria-hidden="true">Side</span>
+            </span>
+          </button>
+          <p class="note">In the top and side views, orange points sample the mesh, green points come from depth measurements and yellow lines mark the annotated box.</p>
+        </figure>
+      </details>
+    </section>
+
     <section id="citation">
       <div class="line"><h2>Citation</h2><button id="copy">Copy BibTeX</button></div>
-      <pre id="bib">@techreport{reconviagenagent2026,
+      <pre id="bib">@misc{reconviagenagent2026,
   title = {{ReconViaGen-Agent: Enhancing Open-Weight VLMs for Editable Scene Reconstruction}},
   author = {Xiao, Yingbo and Li, Zhenyu and Hu, Bin and Ma, Liujia and Sun, Zhengwentai and
             Xu, Mutian and Chen, Yuantao and Chang, Jiahao and Han, Xiaoguang},
-  institution = {GenuX},
-  year = {2026}
+  year = {2026},
+  eprint = {2612.48539},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.CV},
+  url = {https://arxiv.org/abs/2612.48539}
 }</pre>
     </section>
   </main>
@@ -127,8 +413,8 @@
       </div>
       <div class="figure-controls">
         <div id="image-nav" hidden>
-          <button id="prev-image" aria-label="Previous image at this camera" title="Previous image (←)">←</button>
-          <button id="next-image" aria-label="Next image at this camera" title="Next image (→)">→</button>
+          <button id="prev-image" aria-label="Previous image" title="Previous image (←)">←</button>
+          <button id="next-image" aria-label="Next image" title="Next image (→)">→</button>
         </div>
         <button id="zoom-out" aria-label="Zoom out" title="Zoom out (−)">−</button>
         <button id="zoom-fit" aria-label="Fit to window" title="Fit to window (0)">Fit</button>
